@@ -1,216 +1,530 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AutoLog Dashboard</title>
 <style>
-:root{--bg:#eaf1f2;--card:#fff;--ink:#12303a;--mute:#5d7780;--head:#0d3340;--acc:#3f7f8f;--line:#d3e1e4;--hi:#ffe14d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1a1f;--card:#12272e;--ink:#e3eef1;--mute:#8fa9b1;--head:#06141a;--acc:#5fb0c3;--line:#23404a}}
-:root[data-theme="dark"]{--bg:#0a1a1f;--card:#12272e;--ink:#e3eef1;--mute:#8fa9b1;--head:#06141a;--acc:#5fb0c3;--line:#23404a}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+/* ===== 1. Theme (change colors here) ===== */
+:root{
+  --bg:#edf2f3; --card:#fff; --ink:#12303a; --mute:#5d7780; --line:#d6e2e5;
+  --head:#0d3340; --acc:#2f7d8c; --hi:#ffd23f; --err:#c0392b;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#0a1a1f;--card:#12272e;--ink:#e3eef1;--mute:#8fa9b1;--line:#23404a;--head:#06141a;--acc:#5fb0c3}
+}
+:root[data-theme="dark"]{--bg:#0a1a1f;--card:#12272e;--ink:#e3eef1;--mute:#8fa9b1;--line:#23404a;--head:#06141a;--acc:#5fb0c3}
+
+/* ===== 2. Base ===== */
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 Verdana,"Segoe UI",system-ui,sans-serif}
-header{background:var(--head);color:#fff;padding:12px 18px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
-h1{font-size:18px;margin:0 auto 0 0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
 button{font:inherit;cursor:pointer}
-.seg button,.q{background:transparent;color:#cfe3e8;border:1px solid #4d7d8a;padding:5px 12px}
-.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}
-.seg button.on{background:var(--hi);color:#12303a;border-color:var(--hi);font-weight:700}
-.q{border-radius:6px}
-label{font-size:12px;color:#cfe3e8;display:flex;align-items:center;gap:6px}
-input,select{font:inherit;padding:4px 6px;border-radius:5px;border:1px solid #4d7d8a;background:#fff;color:#12303a}
-main{max-width:1200px;margin:0 auto;padding:16px}
-.note{background:var(--card);border-left:4px solid var(--hi);padding:8px 12px;margin-bottom:14px;color:var(--mute);font-size:12px}
-.sec{background:var(--head);color:#fff;display:flex;align-items:baseline;gap:14px;padding:8px 14px;margin:22px 0 12px;font-weight:700}
-.sec b{font-size:26px;color:var(--hi)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
-.card{background:var(--card);border:1px solid var(--line);padding:12px;min-width:0}
-.card h3{margin:0 0 10px;font-size:13px;color:var(--acc)}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
-.tile b{display:block;font-size:28px}.tile span{color:var(--mute);font-size:12px}
-.don{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.don svg{width:130px;height:130px;flex:none}
-.lg{flex:1;min-width:130px;font-size:12px}.lg div{display:flex;gap:6px;align-items:center;padding:1px 0}
-.lg i{width:10px;height:10px;flex:none}.lg em{margin-left:auto;font-style:normal;color:var(--mute)}
-.hb{display:grid;grid-template-columns:110px 1fr 34px;gap:6px;align-items:center;font-size:12px;margin:3px 0}
-.hb u{display:block;height:12px;background:var(--acc)}.hb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.vb{display:flex;gap:6px;align-items:flex-end;height:170px;overflow-x:auto;padding-top:14px}
-.vb div{flex:1 0 34px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:10px}
-.vb u{display:block;width:100%;background:var(--acc)}.vb small{color:var(--mute);margin-top:3px;white-space:nowrap}
-#lg{max-width:340px;margin:12vh auto;background:var(--card);border:1px solid var(--line);padding:22px}
-#lg h2{margin:0 0 14px;font-size:18px}#lg input{width:100%;margin-bottom:10px;padding:8px;border-color:var(--line)}
-#lg button{width:100%;padding:9px;background:var(--head);color:#fff;border:0;border-radius:6px}
-#err{color:#c0392b;font-size:12px;min-height:16px;margin-top:8px}
-#lg{border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.12)}
+input,select{font:inherit;padding:5px 8px;border-radius:6px;border:1px solid #4d7d8a;background:#fff;color:#12303a}
+:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.hide{display:none!important}
+.team .m{display:none}   /* .m = only in "My view" */
+.me .t{display:none}     /* .t = only in "Team" */
+
+/* ===== 3. Login ===== */
+#lg{max-width:340px;margin:12vh auto;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.12)}
+#lg h2{margin:0 0 14px;font-size:20px}
 #lg .sub{margin:-8px 0 14px;color:var(--mute);font-size:12px}
-#lg input{border-radius:8px}
-#lg input:focus{outline:2px solid var(--acc)}
-#lg .pw{position:relative}#lg .pw input{padding-right:60px}
-#lg .pw button{position:absolute;right:6px;top:7px;width:auto;padding:3px 8px;background:transparent;color:var(--acc);font-size:12px}
-#lg .rm{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);margin:-2px 0 12px}
+#lg input{width:100%;margin-bottom:10px;padding:9px;border-color:var(--line);border-radius:8px}
+#lg .pw{position:relative}
+#lg .pw input{padding-right:60px}
+#lg .pw button{position:absolute;right:6px;top:7px;padding:3px 8px;background:transparent;border:0;color:var(--acc);font-size:12px}
+#lg .rm{display:flex;align-items:center;gap:6px;margin:-2px 0 12px;font-size:12px;color:var(--mute)}
 #lg .rm input{width:auto;margin:0}
-#lg #go:disabled{opacity:.6;cursor:wait}
-.me .t{display:none}.team .m{display:none}.hide{display:none!important}
-.cbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
-.cbar b{font-size:16px;min-width:150px;text-align:center}
-.cb{color:var(--ink);border-color:var(--line);background:var(--card)}
-.cbar label{color:var(--mute)}
+#go{width:100%;padding:10px;background:var(--head);color:#fff;border:0;border-radius:8px;font-weight:600}
+#go:disabled{opacity:.6;cursor:wait}
+#err{min-height:16px;margin-top:8px;color:var(--err);font-size:12px}
+
+/* ===== 4. Header (orange, green, red stripe = 7-Eleven) ===== */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--head);color:#fff}
+.top::after{content:"";display:block;height:4px;background:linear-gradient(90deg,#f58220 33.3%,#00a651 33.3% 66.6%,#ee2737 66.6%)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 18px}
+.bar h1{margin:0 auto 0 0;font-size:19px;font-weight:600}
+.bar label{display:flex;align-items:center;gap:6px;font-size:12px;color:#cfe3e8}
+.seg{display:flex}
+.seg button,.q{background:transparent;color:#cfe3e8;border:1px solid #4d7d8a;padding:5px 13px}
+.seg button:first-child{border-radius:16px 0 0 16px}
+.seg button:last-child{border-radius:0 16px 16px 0}
+.seg button.on{background:var(--hi);color:#12303a;border-color:var(--hi);font-weight:700}
+.q{border-radius:16px}
+
+/* ===== 5. Page layout ===== */
+main{max-width:1200px;margin:0 auto;padding:18px 16px 40px}
+.note{margin-bottom:14px;padding:8px 12px;background:var(--card);border-left:4px solid var(--hi);border-radius:0 6px 6px 0;color:var(--mute);font-size:12px}
+.sec{display:flex;align-items:baseline;gap:12px;margin:26px 0 12px;padding-left:12px;border-left:5px solid var(--acc);font-size:17px}
+.sec b{font-size:28px;color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.card{min-width:0;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.card h3{margin:0 0 10px;font-size:14px;color:var(--acc)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+.tile b{display:block;font-size:30px}
+.tile span{color:var(--mute);font-size:12px}
+
+/* ===== 6. Charts ===== */
+.don{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.don svg{flex:none;width:130px;height:130px}
+.don text{fill:var(--ink);font-size:7px;font-weight:700}
+.lg{flex:1;min-width:130px;font-size:12px}
+.lg div{display:flex;align-items:center;gap:6px;padding:2px 0}
+.lg i{flex:none;width:10px;height:10px;border-radius:3px}
+.lg em{margin-left:auto;font-style:normal;color:var(--mute)}
+.hb{display:grid;grid-template-columns:110px 1fr 34px;align-items:center;gap:6px;margin:4px 0;font-size:12px}
+.hb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb u{display:block;height:12px;border-radius:0 6px 6px 0;background:var(--acc)}
+.vb{display:flex;align-items:flex-end;gap:6px;height:170px;padding-top:14px;overflow-x:auto}
+.vb div{flex:1 0 34px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:10px}
+.vb u{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--acc)}
+.vb small{margin-top:3px;color:var(--mute);white-space:nowrap}
+
+/* ===== 7. Calendar ===== */
+.cbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
+.cbar b{min-width:150px;text-align:center;font-size:16px}
+.cbar label{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:12px}
+.cb{background:var(--card);color:var(--ink);border-color:var(--line)}
 .cal7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:12px}
 .cal7+.cal7{margin-top:4px}
-.wk div{background:var(--head);color:#fff;text-align:center;padding:4px;font-size:12px}
-.day{background:var(--card);border:1px solid var(--line);padding:6px;min-height:130px;font-size:11px;cursor:pointer;min-width:0}
-.day.e{cursor:default;opacity:.6}.day.z{background:transparent;border:0;cursor:default}
+.wk div{padding:4px;background:var(--head);color:#fff;text-align:center;font-size:12px;border-radius:4px}
+.day{min-width:0;min-height:130px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:6px;font-size:11px;cursor:pointer}
+.day.e{opacity:.6;cursor:default}
+.day.z{background:transparent;border:0;cursor:default}
 .day.td{outline:2px solid var(--hi)}
 .day h4{margin:0 0 4px;font-size:15px}
 .day p{margin:6px 0 2px;color:var(--acc);font-weight:700}
-.day div{display:flex;gap:4px;justify-content:space-between}.day div span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media(max-width:760px){.cal7{grid-template-columns:1fr}.wk,.day.z{display:none}}
-</style></head>
+.day div{display:flex;justify-content:space-between;gap:4px}
+.day div span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cs table{width:100%;border-collapse:collapse}
+#cs th{padding:4px 0;text-align:left;color:var(--acc)}
+#cs td{padding:3px 0;border-top:1px solid var(--line)}
+
+/* ===== 8. Phones ===== */
+@media (max-width:760px){
+  .cal7{grid-template-columns:1fr}
+  .wk,.day.z{display:none}
+}
+</style>
+</head>
+
 <body class="team">
+
+<!-- ===== LOGIN ===== -->
 <div id="lg">
-<h2>AutoLog Dashboard</h2>
-<p class="sub">Use your AutoLog username and password.</p>
-<input id="u" placeholder="Username" autocomplete="username" autocapitalize="none" spellcheck="false">
-<div class="pw"><input id="p" type="password" placeholder="Password" autocomplete="current-password"><button type="button" id="sp">Show</button></div>
-<label class="rm"><input type="checkbox" id="rm" checked> Remember my username</label>
-<button id="go">Log in</button>
-<div id="err"></div>
+  <h2>AutoLog Dashboard</h2>
+  <p class="sub">Use your AutoLog username and password.</p>
+  <input id="u" placeholder="Username" autocomplete="username" autocapitalize="none" spellcheck="false">
+  <div class="pw">
+    <input id="p" type="password" placeholder="Password" autocomplete="current-password">
+    <button type="button" id="sp">Show</button>
+  </div>
+  <label class="rm"><input type="checkbox" id="rm" checked> Remember my username</label>
+  <button id="go">Log in</button>
+  <div id="err"></div>
 </div>
+
+<!-- ===== APP ===== -->
 <div id="ap" class="hide">
-<header>
-<h1>AutoLog Dashboard</h1>
-<div class="seg"><button id="bt" class="on">Team</button><button id="bm">My view</button><button id="bc">Calendar</button></div>
-<label class="m">Agent <select id="ag"></select></label>
-<label>From <input type="date" id="s"></label>
-<label>To <input type="date" id="e"></label>
-<button class="q" id="q0">Today</button><button class="q" id="q7">7 days</button><button class="q" id="q30">30 days</button>
-<button class="q" id="out">Log out</button>
-</header>
-<main>
-<div class="note" id="st">Loading...</div>
-<div id="dv">
-<div class="tiles m" id="tiles"></div>
-<div class="sec">ASSISTED LOGS <b id="ta"></b></div>
-<div class="grid">
-<div class="card t"><h3>Agent</h3><div id="a-ag"></div></div>
-<div class="card"><h3>Status</h3><div id="a-st"></div></div>
-<div class="card"><h3>Priority</h3><div id="a-pr"></div></div>
+  <header class="top">
+    <div class="bar">
+      <h1>AutoLog Dashboard</h1>
+      <div class="seg">
+        <button id="bt" class="on">Team</button><button id="bm">My view</button><button id="bc">Calendar</button>
+      </div>
+      <label class="m">Agent <select id="ag"></select></label>
+      <label>From <input type="date" id="s"></label>
+      <label>To <input type="date" id="e"></label>
+      <button class="q" id="q0">Today</button>
+      <button class="q" id="q7">7 days</button>
+      <button class="q" id="q30">30 days</button>
+      <button class="q" id="out">Log out</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="note" id="st">Loading...</div>
+
+    <!-- Team / My view -->
+    <div id="dv">
+      <div class="tiles m" id="tiles"></div>
+
+      <h2 class="sec">Assisted logs <b id="ta"></b></h2>
+      <div class="grid">
+        <div class="card t"><h3>Agent</h3><div id="a-ag"></div></div>
+        <div class="card"><h3>Status</h3><div id="a-st"></div></div>
+        <div class="card"><h3>Priority</h3><div id="a-pr"></div></div>
+      </div>
+
+      <h2 class="sec">Follow-up logs <b id="tf"></b></h2>
+      <div class="grid">
+        <div class="card t"><h3>Agent</h3><div id="f-ag"></div></div>
+        <div class="card"><h3>Area</h3><div id="f-ar"></div></div>
+        <div class="card"><h3>Group</h3><div id="f-gr"></div></div>
+        <div class="card"><h3>Top 10 sub-categories</h3><div id="f-sc"></div></div>
+        <div class="card"><h3>Follow-up volume by hour</h3><div id="f-hr"></div></div>
+        <div class="card m"><h3>My logs per day</h3><div id="f-dy"></div></div>
+      </div>
+    </div>
+
+    <!-- Calendar -->
+    <div id="cv" class="hide">
+      <div class="cbar">
+        <button class="q cb" id="cp">&lt; Prev</button><b id="cl"></b><button class="q cb" id="cx">Next &gt;</button>
+        <label>Agent <select id="cg"></select></label>
+      </div>
+      <div class="grid">
+        <div class="card"><h3>Month at a glance</h3><div id="cs"></div></div>
+        <div class="card"><h3>Agent ranking (Assisted + Follow-Up)</h3><div id="cr"></div></div>
+      </div>
+      <div class="cal7 wk"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div>
+      <div class="cal7" id="cgrid"></div>
+      <div class="note" style="margin-top:12px">Each day shows its top item and count. Assisted: agent, status, priority. Follow-Up: agent, area, group, hour, sub-category. Click a day to open it.</div>
+    </div>
+  </main>
 </div>
-<div class="sec">FOLLOW-UP LOGS <b id="tf"></b></div>
-<div class="grid">
-<div class="card t"><h3>Agent</h3><div id="f-ag"></div></div>
-<div class="card"><h3>Area</h3><div id="f-ar"></div></div>
-<div class="card"><h3>Group</h3><div id="f-gr"></div></div>
-<div class="card"><h3>Top 10 sub-categories</h3><div id="f-sc"></div></div>
-<div class="card"><h3>Follow-up volume by hour</h3><div id="f-hr"></div></div>
-<div class="card m"><h3>My logs per day</h3><div id="f-dy"></div></div>
-</div>
-</div>
-<div id="cv" class="hide">
-<div class="cbar"><button class="q cb" id="cp">&lt; Prev</button><b id="cl"></b><button class="q cb" id="cx">Next &gt;</button><label>Agent <select id="cg"></select></label></div>
-<div class="grid"><div class="card"><h3>Month at a glance</h3><div id="cs"></div></div><div class="card"><h3>Agent ranking (Assisted + Follow-Up)</h3><div id="cr"></div></div></div>
-<div class="cal7 wk"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div>
-<div class="cal7" id="cgrid"></div>
-<div class="note" style="margin-top:12px">Each day shows its top item and count. Assisted: agent, status, priority. Follow-Up: agent, area, group, hour, sub-category. Click a day to open it.</div>
-</div>
-</main>
-</div>
+
 <script>
-// PASTE your Apps Script web app URL (the one ending in /exec) between the quotes:
-const API="https://script.google.com/macros/s/AKfycbxhpsX-uRpsln5uEeXvNl2kK6OeOFDcnUHwgoOXMzdUT-RsGFPGdKkw0dFdCMhAwtzy2A/exec";
-const PAL=['#4285f4','#ea4335','#fbbc04','#34a853','#ff6d01','#46bdc6','#7baaf7','#f07b72','#fcd04f','#71c287'];
-const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-const title=s=>String(s||'').trim().toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
-const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const shiftToday=()=>new Date(Date.now()-7*36e5);   // before 7AM still counts as the previous day
-let S=null,ROWS=[],mode='team',mine='';
-try{S=JSON.parse(localStorage.getItem('al_dash')||'null');if(S&&S.exp<Date.now())S=null}catch(e){S=null}
-async function call(b){const c=new AbortController(),t=setTimeout(()=>c.abort(),25000);
- try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b),signal:c.signal});return await r.json()}finally{clearTimeout(t)}}
-function save(){try{S?localStorage.setItem('al_dash',JSON.stringify(S)):localStorage.removeItem('al_dash')}catch(e){}}
-function show(){const on=!!S;$('#lg').classList.toggle('hide',on);$('#ap').classList.toggle('hide',!on);if(!on)focusLogin();if(on){mine=title(S.name);if(!$('#s').value)range(0);load()}}
-function range(n){const t=shiftToday(),f=new Date(t);f.setDate(f.getDate()-n);$('#s').value=fmt(f);$('#e').value=fmt(t)}
-const remember=()=>{try{$('#rm').checked?localStorage.setItem('al_user',$('#u').value.trim()):localStorage.removeItem('al_user')}catch(e){}};
-const focusLogin=()=>{let u='';try{u=localStorage.getItem('al_user')||''}catch(e){}if(u&&!$('#u').value)$('#u').value=u;$(u?'#p':'#u').focus()};
-let busy=false;
-async function login(){if(busy)return;
- if(!$('#u').value.trim()||!$('#p').value){$('#err').textContent='Enter your username and password.';return}
- busy=true;$('#go').disabled=true;$('#go').textContent='Logging in...';
- try{await login0()}finally{busy=false;$('#go').disabled=false;$('#go').textContent='Log in'}}
-async function login0(){$('#err').textContent='';
- try{const r=await call({action:'dashboard_login',username:$('#u').value.trim(),password:$('#p').value});
-  if(r.status!=='success'){$('#err').textContent=r.message==='Invalid Credentials.'?'Wrong username or password.':(r.message||'Login failed.');$('#p').value='';$('#p').focus();return}
-  S={token:r.token,name:r.agentName,exp:Date.now()+21e6};save();remember();$('#p').value='';show()}
- catch(e){$('#err').textContent=e.name==='AbortError'?'The server is taking too long. Please try again.':'Cannot reach the server. Check your internet connection and try again.'}}
-function logout(msg){S=null;save();show();$('#err').textContent=msg||''}
-async function load(){$('#st').textContent='Loading...';
- try{const r=await call({action:'dashboard_data',token:S.token,from:$('#s').value,to:$('#e').value});
-  if(r.status==='auth')return logout(r.message);
-  if(r.status!=='success'){$('#st').textContent=r.message||'Could not load data.';return}
-  ROWS=r.rows;const mins=Math.max(0,Math.round((Date.now()-r.updated)/6e4));
-  $('#st').textContent=r.updated?'Data refreshes about every 10 minutes. Last refresh '+mins+' min ago.':'No data yet.';
-  const ags=[...new Set(ROWS.map(x=>x[2]).concat(mine))].sort();
-  const cur=$('#ag').value||mine;$('#ag').innerHTML=ags.map(a=>`<option${a===cur?' selected':''}>${esc(a)}</option>`).join('');render()}
- catch(e){$('#st').textContent='Cannot reach the server.'}}
-const sum=(t,k,ag)=>{const m={};ROWS.forEach(r=>{if(r[0]!==t||(ag&&r[2]!==ag))return;const o=r[3][k]||{};for(const x in o)m[x]=(m[x]||0)+o[x]});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
-const byAg=t=>{const m={};ROWS.forEach(r=>{if(r[0]===t)m[r[2]]=(m[r[2]]||0)+r[3].n});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
-const tot=(t,ag)=>ROWS.reduce((s,r)=>s+(r[0]===t&&(!ag||r[2]===ag)?r[3].n:0),0);
-function donut(id,en){const t=en.reduce((s,x)=>s+x[1],0)||1;let c=0;
- const seg=en.map((x,i)=>{const p=x[1]/t*100,o=25-c;c+=p;return`<circle r="15.9155" cx="21" cy="21" fill="none" stroke="${PAL[i%10]}" stroke-width="6" stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${o}"/>`}).join('');
- const lg=en.map((x,i)=>`<div><i style="background:${PAL[i%10]}"></i>${esc(x[0])}<em>${x[1]} · ${Math.round(x[1]/t*100)}%</em></div>`).join('');
- $(id).innerHTML=`<div class="don"><svg viewBox="0 0 42 42">${seg}</svg><div class="lg">${lg||'No data in this range'}</div></div>`}
-function hbar(id,en,n){en=en.slice(0,n||99);const m=en[0]?en[0][1]:1;
- $(id).innerHTML=en.map(x=>`<div class="hb"><span title="${esc(x[0])}">${esc(x[0])}</span><u style="width:${x[1]/m*100}%"></u><b>${x[1]}</b></div>`).join('')||'No data in this range'}
-function vbar(id,l,v){const m=Math.max(1,...v);
- $(id).innerHTML=l.length?`<div class="vb">${l.map((x,i)=>`<div>${v[i]}<u style="height:${v[i]/m*80}%"></u><small>${x}</small></div>`).join('')}</div>`:'No data in this range'}
-function render(){if(mode==='cal')return renderCal();const ag=mode==='me'?$('#ag').value:'';
- if(ag){const mt=tot('A',ag)+tot('F',ag),all=byAg('A').concat(byAg('F')),m={};all.forEach(x=>m[x[0]]=(m[x[0]]||0)+x[1]);
-  const rk=Object.entries(m).sort((a,b)=>b[1]-a[1]),all_t=rk.reduce((s,x)=>s+x[1],0)||1,pos=rk.findIndex(x=>x[0]===ag)+1;
-  $('#tiles').innerHTML=[['Logs in range',mt],['Share of team',Math.round(mt/all_t*100)+'%'],['Team rank',pos?'#'+pos+' of '+rk.length:'-'],['Team average',Math.round(all_t/(rk.length||1))]].map(x=>`<div class="card tile"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('');
-  const d={};ROWS.forEach(r=>{if(r[2]===ag)d[r[1]]=(d[r[1]]||0)+r[3].n});const ks=Object.keys(d).sort();vbar('#f-dy',ks.map(k=>k.slice(5)),ks.map(k=>d[k]))}
- $('#ta').textContent=tot('A',ag);$('#tf').textContent=tot('F',ag);
- hbar('#a-ag',byAg('A'));donut('#a-st',sum('A','st',ag));donut('#a-pr',sum('A','pr',ag));
- hbar('#f-ag',byAg('F'));donut('#f-ar',sum('F','ar',ag));donut('#f-gr',sum('F','gr',ag));hbar('#f-sc',sum('F','sc',ag),10);
- const h=sum('F','hr',ag).sort((x,y)=>x[0]-y[0]);vbar('#f-hr',h.map(x=>String(x[0]).padStart(2,'0')+':00'),h.map(x=>x[1]))}
-let cm=new Date(),calAg='';
-function calLoad(){const y=cm.getFullYear(),mo=cm.getMonth();$('#s').value=fmt(new Date(y,mo,1));$('#e').value=fmt(new Date(y,mo+1,0));load()}
-function agg(rs){const o={A:{n:0,ag:{},st:{},pr:{}},F:{n:0,ag:{},ar:{},gr:{},hr:{},sc:{}}};
- rs.forEach(r=>{const x=o[r[0]];if(!x)return;x.n+=r[3].n;x.ag[r[2]]=(x.ag[r[2]]||0)+r[3].n;
-  for(const k in x){if(k==='n'||k==='ag')continue;const s=r[3][k]||{};for(const v in s)x[k][v]=(x[k][v]||0)+s[v]}});return o}
-const topOf=m=>{let b=null;for(const k in m)if(!b||m[k]>b[1])b=[k,m[k]];return b};
-const hh=k=>String(k).padStart(2,'0')+':00';
-function renderCal(){
- const y=cm.getFullYear(),mo=cm.getMonth(),nd=new Date(y,mo+1,0).getDate(),first=new Date(y,mo,1).getDay();
- const ags=[...new Set(ROWS.map(r=>r[2]).concat(calAg))].filter(Boolean).sort();
- $('#cg').innerHTML='<option value="">All agents</option>'+ags.map(a=>`<option${a===calAg?' selected':''}>${esc(a)}</option>`).join('');
- $('#cl').textContent=cm.toLocaleString('en-US',{month:'long',year:'numeric'});
- const rows=ROWS.filter(r=>!calAg||r[2]===calAg),by={};rows.forEach(r=>(by[r[1]]=by[r[1]]||[]).push(r));
- const M=agg(rows),line=(b,f)=>b?`<div><span>${esc(f?f(b[0]):b[0])}</span><b>${b[1]}</b></div>`:'';
- const mx=Math.max(1,...Object.values(by).map(rs=>rs.reduce((s,r)=>s+r[3].n,0))),tdy=fmt(shiftToday());let h='';
- for(let i=0;i<first;i++)h+='<div class="day z"></div>';
- for(let d=1;d<=nd;d++){const k=y+'-'+String(mo+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),rs=by[k],td=k===tdy?' td':'';
-  if(!rs){h+=`<div class="day e${td}"><h4>${d}</h4></div>`;continue}
-  const o=agg(rs),t=o.A.n+o.F.n;
-  h+=`<div class="day${td}" data-d="${k}" style="background:color-mix(in srgb,var(--acc) ${Math.round(t/mx*30)}%,var(--card))"><h4>${d}</h4><p>Assisted ${o.A.n}</p>${line(topOf(o.A.ag))}${line(topOf(o.A.st))}${line(topOf(o.A.pr))}<p>Follow-Up ${o.F.n}</p>${line(topOf(o.F.ag))}${line(topOf(o.F.ar))}${line(topOf(o.F.gr))}${line(topOf(o.F.hr),hh)}${line(topOf(o.F.sc))}</div>`}
- $('#cgrid').innerHTML=h;
- const row=(l,b,f)=>`<tr><td>${l}</td><td>${b?esc(f?f(b[0]):b[0])+' ('+b[1]+')':'-'}</td></tr>`;
- $('#cs').innerHTML=`<table><tr><th colspan="2">Assisted: ${M.A.n}</th></tr>${row('Top agent',topOf(M.A.ag))}${row('Top status',topOf(M.A.st))}${row('Top priority',topOf(M.A.pr))}<tr><th colspan="2">Follow-Up: ${M.F.n}</th></tr>${row('Top agent',topOf(M.F.ag))}${row('Top area',topOf(M.F.ar))}${row('Top group',topOf(M.F.gr))}${row('Top hour',topOf(M.F.hr),hh)}${row('Top sub-category',topOf(M.F.sc))}</table>`;
- const rk={};[M.A.ag,M.F.ag].forEach(m=>{for(const a in m)rk[a]=(rk[a]||0)+m[a]});hbar('#cr',Object.entries(rk).sort((a,b)=>b[1]-a[1]))}
-const set=(m,keep)=>{const was=mode;
- [$('#s').parentElement,$('#e').parentElement,$('#q0'),$('#q7'),$('#q30')].forEach(x=>x.classList.toggle('hide',m==='cal'));
- $('#dv').classList.toggle('hide',m==='cal');$('#cv').classList.toggle('hide',m!=='cal');$('#bc').className=m==='cal'?'on':'';
- if(m==='cal'){mode='cal';document.body.className='team';$('#bt').className='';$('#bm').className='';const t=shiftToday();cm=new Date(t.getFullYear(),t.getMonth(),1);calLoad();return}
- set0(m);if(was==='cal'){if(!keep)range(0);load()}};
-const set0=m=>{mode=m;document.body.className=m==='me'?'me':'team';$('#bt').className=m==='me'?'':'on';$('#bm').className=m==='me'?'on':'';if(m==='me'&&mine&&[...$('#ag').options].some(o=>o.value===mine)&&!$('#ag').dataset.u)$('#ag').value=mine;render()};
-$('#bt').onclick=()=>set('team');$('#bm').onclick=()=>set('me');
-$('#bc').onclick=()=>set('cal');
-$('#cp').onclick=()=>{cm=new Date(cm.getFullYear(),cm.getMonth()-1,1);calLoad()};
-$('#cx').onclick=()=>{cm=new Date(cm.getFullYear(),cm.getMonth()+1,1);calLoad()};
-$('#cg').onchange=()=>{calAg=$('#cg').value;render()};
-$('#cgrid').onclick=e=>{const c=e.target.closest('[data-d]');if(c){$('#s').value=$('#e').value=c.dataset.d;set('team',1)}};
-$('#ag').onchange=()=>{$('#ag').dataset.u=1;render()};
-['#s','#e'].forEach(i=>$(i).onchange=load);
-$('#q0').onclick=()=>{range(0);load()};$('#q7').onclick=()=>{range(6);load()};$('#q30').onclick=()=>{range(29);load()};
-$('#go').onclick=login;$('#p').onkeydown=e=>{if(e.key==='Enter')login()};$('#u').onkeydown=e=>{if(e.key==='Enter')$('#p').value?login():$('#p').focus()};$('#out').onclick=()=>logout();
-$('#sp').onclick=()=>{const h=$('#p').type==='password';$('#p').type=h?'text':'password';$('#sp').textContent=h?'Hide':'Show'};
-setInterval(()=>{if(S)load()},600000);
+/* ========== 1. SETTINGS ========== */
+const API = "https://script.google.com/macros/s/AKfycbxhpsX-uRpsln5uEeXvNl2kK6OeOFDcnUHwgoOXMzdUT-RsGFPGdKkw0dFdCMhAwtzy2A/exec";
+const COLORS = ['#4285f4','#ea4335','#fbbc04','#34a853','#ff6d01','#46bdc6','#7baaf7','#f07b72','#fcd04f','#71c287'];
+const TIMEOUT_MS = 25000;     // give up on a request after this long
+const SESSION_MS = 21e6;      // stay logged in (about 6 hours)
+const REFRESH_MS = 600000;    // auto-reload every 10 minutes
+const DAY_STARTS_HOUR = 7;    // before 7 AM still counts as the previous day
+
+/* ========== 2. HELPERS ========== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
+const titleCase = s => String(s || '').trim().toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+const pad = n => String(n).padStart(2, '0');
+const fmt = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const businessToday = () => new Date(Date.now() - DAY_STARTS_HOUR * 36e5);
+const hourLabel = h => pad(h) + ':00';
+const store = {   // localStorage that never throws
+  get(k) { try { return localStorage.getItem(k) } catch (e) { return null } },
+  set(k, v) { try { localStorage.setItem(k, v) } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k) } catch (e) {} }
+};
+
+/* ========== 3. STATE ========== */
+let session = null;           // {token, name, exp}
+let ROWS = [];                // rows for the current range: [type, date, agent, counts]
+let mode = 'team';            // 'team' | 'me' | 'cal'
+let me = '';                  // logged-in agent name
+let calMonth = new Date();
+let calAgent = '';
+const fetched = {};           // answers already loaded this visit
+let reqId = 0;                // lets us ignore out-of-date replies
+
+try {
+  session = JSON.parse(store.get('al_dash') || 'null');
+  if (session && session.exp < Date.now()) session = null;
+} catch (e) { session = null }
+
+/* ========== 4. SERVER CALLS ========== */
+async function call(body) {
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
+  try {
+    const r = await fetch(API, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(body), signal: ctl.signal
+    });
+    return await r.json();
+  } finally { clearTimeout(timer) }
+}
+
+/* ========== 5. LOGIN / LOGOUT ========== */
+const saveSession = () => session ? store.set('al_dash', JSON.stringify(session)) : store.del('al_dash');
+const rememberUser = () => $('#rm').checked ? store.set('al_user', $('#u').value.trim()) : store.del('al_user');
+
+function focusLogin() {
+  const u = store.get('al_user') || '';
+  if (u && !$('#u').value) $('#u').value = u;
+  $(u ? '#p' : '#u').focus();
+}
+
+function show() {   // switch between login screen and app
+  const loggedIn = !!session;
+  $('#lg').classList.toggle('hide', loggedIn);
+  $('#ap').classList.toggle('hide', !loggedIn);
+  if (!loggedIn) return focusLogin();
+  me = titleCase(session.name);
+  if (!$('#s').value) setRange(0);
+  load();
+}
+
+let loggingIn = false;
+async function login() {
+  if (loggingIn) return;
+  if (!$('#u').value.trim() || !$('#p').value) { $('#err').textContent = 'Enter your username and password.'; return }
+  loggingIn = true; $('#go').disabled = true; $('#go').textContent = 'Logging in...';
+  try { await doLogin() }
+  finally { loggingIn = false; $('#go').disabled = false; $('#go').textContent = 'Log in' }
+}
+
+async function doLogin() {
+  $('#err').textContent = '';
+  try {
+    const r = await call({ action: 'dashboard_login', username: $('#u').value.trim(), password: $('#p').value });
+    if (r.status !== 'success') {
+      $('#err').textContent = r.message === 'Invalid Credentials.' ? 'Wrong username or password.' : (r.message || 'Login failed.');
+      $('#p').value = ''; $('#p').focus();
+      return;
+    }
+    session = { token: r.token, name: r.agentName, exp: Date.now() + SESSION_MS };
+    saveSession(); rememberUser(); $('#p').value = ''; show();
+  } catch (e) {
+    $('#err').textContent = e.name === 'AbortError'
+      ? 'The server is taking too long. Please try again.'
+      : 'Cannot reach the server. Check your internet connection and try again.';
+  }
+}
+
+function logout(msg) {
+  session = null; saveSession();
+  Object.keys(fetched).forEach(k => delete fetched[k]);
+  store.del('al_last');
+  show();
+  $('#err').textContent = msg || '';
+}
+
+/* ========== 6. LOADING DATA ========== */
+function setRange(daysBack) {
+  const end = businessToday(), start = new Date(end);
+  start.setDate(start.getDate() - daysBack);
+  $('#s').value = fmt(start); $('#e').value = fmt(end);
+}
+
+function paint(r, stale) {   // draw a response; stale = saved copy while fresh data loads
+  ROWS = r.rows;
+  const mins = Math.max(0, Math.round((Date.now() - r.updated) / 6e4));
+  $('#st').textContent = r.updated
+    ? 'Data refreshes about every 10 minutes. Last refresh ' + mins + ' min ago.' + (stale ? ' Checking for newer data...' : '')
+    : 'No data yet.';
+  const agents = [...new Set(ROWS.map(x => x[2]).concat(me))].sort();
+  const cur = $('#ag').value || me;
+  $('#ag').innerHTML = agents.map(a => `<option${a === cur ? ' selected' : ''}>${esc(a)}</option>`).join('');
+  render();
+}
+
+async function load() {
+  const from = $('#s').value, to = $('#e').value, key = from + '|' + to, mine = ++reqId;
+  let saved = fetched[key];
+  if (!saved) {
+    try { const x = JSON.parse(store.get('al_last') || 'null'); if (x && x.k === key) saved = x.r } catch (e) {}
+  }
+  if (saved) paint(saved, true); else $('#st').textContent = 'Loading...';
+  try {
+    const r = await call({ action: 'dashboard_data', token: session.token, from, to });
+    if (mine !== reqId) return;   // a newer request replaced this one
+    if (r.status === 'auth') return logout(r.message);
+    if (r.status !== 'success') { if (!saved) $('#st').textContent = r.message || 'Could not load data.'; return }
+    fetched[key] = r;
+    paint(r, false);
+    store.set('al_last', JSON.stringify({ k: key, r }));
+  } catch (e) {
+    if (mine === reqId) $('#st').textContent = saved ? 'Showing saved data. Cannot reach the server.' : 'Cannot reach the server.';
+  }
+}
+
+/* ========== 7. NUMBERS ========== */
+// ROWS item: [type ('A' assisted / 'F' follow-up), date, agent, {n, ...counts}]
+function sum(type, field, agent) {   // add up one count field -> [[label, total], ...] biggest first
+  const m = {};
+  ROWS.forEach(r => {
+    if (r[0] !== type || (agent && r[2] !== agent)) return;
+    const o = r[3][field] || {};
+    for (const k in o) m[k] = (m[k] || 0) + o[k];
+  });
+  return Object.entries(m).sort((a, b) => b[1] - a[1]);
+}
+function byAgent(type) {
+  const m = {};
+  ROWS.forEach(r => { if (r[0] === type) m[r[2]] = (m[r[2]] || 0) + r[3].n });
+  return Object.entries(m).sort((a, b) => b[1] - a[1]);
+}
+const total = (type, agent) => ROWS.reduce((s, r) => s + (r[0] === type && (!agent || r[2] === agent) ? r[3].n : 0), 0);
+
+function agg(rows) {   // combine rows (used by calendar)
+  const o = { A: { n: 0, ag: {}, st: {}, pr: {} }, F: { n: 0, ag: {}, ar: {}, gr: {}, hr: {}, sc: {} } };
+  rows.forEach(r => {
+    const x = o[r[0]]; if (!x) return;
+    x.n += r[3].n;
+    x.ag[r[2]] = (x.ag[r[2]] || 0) + r[3].n;
+    for (const k in x) {
+      if (k === 'n' || k === 'ag') continue;
+      const s = r[3][k] || {};
+      for (const v in s) x[k][v] = (x[k][v] || 0) + s[v];
+    }
+  });
+  return o;
+}
+function topOf(m) {
+  let best = null;
+  for (const k in m) if (!best || m[k] > best[1]) best = [k, m[k]];
+  return best;
+}
+
+/* ========== 8. CHARTS ========== */
+function donut(id, entries) {
+  const t = entries.reduce((s, x) => s + x[1], 0) || 1;
+  let used = 0;
+  const arcs = entries.map((x, i) => {
+    const pct = x[1] / t * 100, offset = 25 - used; used += pct;
+    return `<circle r="15.9155" cx="21" cy="21" fill="none" stroke="${COLORS[i % 10]}" stroke-width="6" stroke-dasharray="${pct} ${100 - pct}" stroke-dashoffset="${offset}"/>`;
+  }).join('');
+  const legend = entries.map((x, i) =>
+    `<div><i style="background:${COLORS[i % 10]}"></i>${esc(x[0])}<em>${x[1]} · ${Math.round(x[1] / t * 100)}%</em></div>`).join('');
+  $(id).innerHTML = `<div class="don"><svg viewBox="0 0 42 42">${arcs}<text x="21" y="23.5" text-anchor="middle">${entries.length ? t : ''}</text></svg><div class="lg">${legend || 'No data in this range'}</div></div>`;
+}
+
+function hbar(id, entries, limit) {
+  entries = entries.slice(0, limit || 99);
+  const max = entries[0] ? entries[0][1] : 1;
+  $(id).innerHTML = entries.map(x =>
+    `<div class="hb"><span title="${esc(x[0])}">${esc(x[0])}</span><u style="width:${x[1] / max * 100}%"></u><b>${x[1]}</b></div>`).join('') || 'No data in this range';
+}
+
+function vbar(id, labels, values) {
+  const max = Math.max(1, ...values);
+  $(id).innerHTML = labels.length
+    ? `<div class="vb">${labels.map((l, i) => `<div>${values[i]}<u style="height:${values[i] / max * 80}%"></u><small>${l}</small></div>`).join('')}</div>`
+    : 'No data in this range';
+}
+
+/* ========== 9. TEAM / MY VIEW ========== */
+function render() {
+  if (mode === 'cal') return renderCal();
+  const agent = mode === 'me' ? $('#ag').value : '';
+
+  if (agent) {   // personal tiles + logs per day
+    const mine = total('A', agent) + total('F', agent), ranks = {};
+    byAgent('A').concat(byAgent('F')).forEach(x => ranks[x[0]] = (ranks[x[0]] || 0) + x[1]);
+    const ranked = Object.entries(ranks).sort((a, b) => b[1] - a[1]);
+    const all = ranked.reduce((s, x) => s + x[1], 0) || 1;
+    const pos = ranked.findIndex(x => x[0] === agent) + 1;
+    $('#tiles').innerHTML = [
+      ['Logs in range', mine], ['Share of team', Math.round(mine / all * 100) + '%'],
+      ['Team rank', pos ? '#' + pos + ' of ' + ranked.length : '-'], ['Team average', Math.round(all / (ranked.length || 1))]
+    ].map(x => `<div class="card tile"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('');
+    const perDay = {};
+    ROWS.forEach(r => { if (r[2] === agent) perDay[r[1]] = (perDay[r[1]] || 0) + r[3].n });
+    const days = Object.keys(perDay).sort();
+    vbar('#f-dy', days.map(d => d.slice(5)), days.map(d => perDay[d]));
+  }
+
+  $('#ta').textContent = total('A', agent);
+  $('#tf').textContent = total('F', agent);
+  hbar('#a-ag', byAgent('A'));
+  donut('#a-st', sum('A', 'st', agent));
+  donut('#a-pr', sum('A', 'pr', agent));
+  hbar('#f-ag', byAgent('F'));
+  donut('#f-ar', sum('F', 'ar', agent));
+  donut('#f-gr', sum('F', 'gr', agent));
+  hbar('#f-sc', sum('F', 'sc', agent), 10);
+  const hours = sum('F', 'hr', agent).sort((x, y) => x[0] - y[0]);
+  vbar('#f-hr', hours.map(x => hourLabel(x[0])), hours.map(x => x[1]));
+}
+
+/* ========== 10. CALENDAR ========== */
+function calLoad() {
+  const y = calMonth.getFullYear(), m = calMonth.getMonth();
+  $('#s').value = fmt(new Date(y, m, 1));
+  $('#e').value = fmt(new Date(y, m + 1, 0));
+  load();
+}
+
+function renderCal() {
+  const y = calMonth.getFullYear(), m = calMonth.getMonth();
+  const daysInMonth = new Date(y, m + 1, 0).getDate(), firstWeekday = new Date(y, m, 1).getDay();
+  const agents = [...new Set(ROWS.map(r => r[2]).concat(calAgent))].filter(Boolean).sort();
+  $('#cg').innerHTML = '<option value="">All agents</option>' + agents.map(a => `<option${a === calAgent ? ' selected' : ''}>${esc(a)}</option>`).join('');
+  $('#cl').textContent = calMonth.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+
+  const rows = ROWS.filter(r => !calAgent || r[2] === calAgent), byDate = {};
+  rows.forEach(r => (byDate[r[1]] = byDate[r[1]] || []).push(r));
+  const month = agg(rows);
+  const line = (best, f) => best ? `<div><span>${esc(f ? f(best[0]) : best[0])}</span><b>${best[1]}</b></div>` : '';
+  const busiest = Math.max(1, ...Object.values(byDate).map(rs => rs.reduce((s, r) => s + r[3].n, 0)));
+  const todayKey = fmt(businessToday());
+
+  let cells = '';
+  for (let i = 0; i < firstWeekday; i++) cells += '<div class="day z"></div>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const key = y + '-' + pad(m + 1) + '-' + pad(d), rs = byDate[key], td = key === todayKey ? ' td' : '';
+    if (!rs) { cells += `<div class="day e${td}"><h4>${d}</h4></div>`; continue }
+    const o = agg(rs), t = o.A.n + o.F.n;
+    cells += `<div class="day${td}" data-d="${key}" style="background:color-mix(in srgb,var(--acc) ${Math.round(t / busiest * 30)}%,var(--card))"><h4>${d}</h4>`
+      + `<p>Assisted ${o.A.n}</p>${line(topOf(o.A.ag))}${line(topOf(o.A.st))}${line(topOf(o.A.pr))}`
+      + `<p>Follow-Up ${o.F.n}</p>${line(topOf(o.F.ag))}${line(topOf(o.F.ar))}${line(topOf(o.F.gr))}${line(topOf(o.F.hr), hourLabel)}${line(topOf(o.F.sc))}</div>`;
+  }
+  $('#cgrid').innerHTML = cells;
+
+  const row = (label, best, f) => `<tr><td>${label}</td><td>${best ? esc(f ? f(best[0]) : best[0]) + ' (' + best[1] + ')' : '-'}</td></tr>`;
+  $('#cs').innerHTML = `<table>`
+    + `<tr><th colspan="2">Assisted: ${month.A.n}</th></tr>${row('Top agent', topOf(month.A.ag))}${row('Top status', topOf(month.A.st))}${row('Top priority', topOf(month.A.pr))}`
+    + `<tr><th colspan="2">Follow-Up: ${month.F.n}</th></tr>${row('Top agent', topOf(month.F.ag))}${row('Top area', topOf(month.F.ar))}${row('Top group', topOf(month.F.gr))}${row('Top hour', topOf(month.F.hr), hourLabel)}${row('Top sub-category', topOf(month.F.sc))}</table>`;
+
+  const ranks = {};
+  [month.A.ag, month.F.ag].forEach(m => { for (const a in m) ranks[a] = (ranks[a] || 0) + m[a] });
+  hbar('#cr', Object.entries(ranks).sort((a, b) => b[1] - a[1]));
+}
+
+/* ========== 11. SWITCHING VIEWS ========== */
+function setMode(next, keepRange) {
+  const was = mode, isCal = next === 'cal';
+  [$('#s').parentElement, $('#e').parentElement, $('#q0'), $('#q7'), $('#q30')].forEach(x => x.classList.toggle('hide', isCal));
+  $('#dv').classList.toggle('hide', isCal);
+  $('#cv').classList.toggle('hide', !isCal);
+  $('#bt').classList.toggle('on', next === 'team');
+  $('#bm').classList.toggle('on', next === 'me');
+  $('#bc').classList.toggle('on', isCal);
+  mode = next;
+  document.body.className = next === 'me' ? 'me' : 'team';
+
+  if (isCal) {
+    const t = businessToday();
+    calMonth = new Date(t.getFullYear(), t.getMonth(), 1);
+    return calLoad();
+  }
+  if (next === 'me' && me && [...$('#ag').options].some(o => o.value === me) && !$('#ag').dataset.u) $('#ag').value = me;
+  render();
+  if (was === 'cal') { if (!keepRange) setRange(0); load() }
+}
+
+/* ========== 12. BUTTONS AND START ========== */
+$('#bt').onclick = () => setMode('team');
+$('#bm').onclick = () => setMode('me');
+$('#bc').onclick = () => setMode('cal');
+$('#cp').onclick = () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1); calLoad() };
+$('#cx').onclick = () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1); calLoad() };
+$('#cg').onchange = () => { calAgent = $('#cg').value; render() };
+$('#cgrid').onclick = e => {   // click a day -> open it in Team view
+  const cell = e.target.closest('[data-d]');
+  if (cell) { $('#s').value = $('#e').value = cell.dataset.d; setMode('team', true) }
+};
+$('#ag').onchange = () => { $('#ag').dataset.u = 1; render() };
+['#s', '#e'].forEach(id => $(id).onchange = load);
+$('#q0').onclick = () => { setRange(0); load() };
+$('#q7').onclick = () => { setRange(6); load() };
+$('#q30').onclick = () => { setRange(29); load() };
+
+$('#go').onclick = login;
+$('#p').onkeydown = e => { if (e.key === 'Enter') login() };
+$('#u').onkeydown = e => { if (e.key === 'Enter') $('#p').value ? login() : $('#p').focus() };
+$('#out').onclick = () => logout();
+$('#sp').onclick = () => {
+  const hidden = $('#p').type === 'password';
+  $('#p').type = hidden ? 'text' : 'password';
+  $('#sp').textContent = hidden ? 'Hide' : 'Show';
+};
+
+setInterval(() => { if (session) load() }, REFRESH_MS);
 show();
-</script></body></html>
+</script>
+</body>
+</html>
