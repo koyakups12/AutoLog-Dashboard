@@ -71,10 +71,12 @@ main{max-width:1200px;margin:0 auto;padding:18px 16px 40px}
 .don{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
 .don svg{flex:none;width:130px;height:130px}
 .don text{fill:var(--ink);font-size:7px;font-weight:700}
+.card:has(.don){display:flex;flex-direction:column}
+.card>div:has(>.don){flex:1;display:flex;flex-direction:column;justify-content:center}
 .lg{flex:1;min-width:130px;font-size:12px}
-.lg div{display:flex;align-items:center;gap:6px;padding:2px 0}
-.lg i{flex:none;width:10px;height:10px;border-radius:3px}
-.lg em{margin-left:auto;font-style:normal;color:var(--mute)}
+.lg div:not(.sk){display:grid;grid-template-columns:10px minmax(0,1fr) 72px;align-items:start;gap:8px;padding:3px 0}
+.lg i{width:10px;height:10px;margin-top:4px;border-radius:3px}
+.lg em{font-style:normal;color:var(--mute);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .hb{display:grid;grid-template-columns:110px 1fr 34px;align-items:center;gap:6px;margin:4px 0;font-size:12px}
 .hb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hb u{display:block;height:12px;border-radius:0 6px 6px 0;background:var(--acc)}
@@ -82,6 +84,14 @@ main{max-width:1200px;margin:0 auto;padding:18px 16px 40px}
 .vb div{flex:1 0 34px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:10px}
 .vb u{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--acc)}
 .vb small{margin-top:3px;color:var(--mute);white-space:nowrap}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+.sk{border-radius:6px;background:linear-gradient(90deg,var(--line) 25%,color-mix(in srgb,var(--line) 45%,var(--card)) 50%,var(--line) 75%);background-size:200% 100%;animation:sh 1.3s linear infinite}
+.sk-row{height:12px;margin:8px 0}
+.sk-don{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.sk-ring{flex:none;width:130px;height:130px;border-radius:50%;-webkit-mask:radial-gradient(circle,transparent 38%,#000 39%);mask:radial-gradient(circle,transparent 38%,#000 39%)}
+.pop{animation:pop .35s ease-out}
+@media (prefers-reduced-motion:reduce){.sk,.pop{animation:none}}
 
 /* ===== 7. Calendar ===== */
 .cbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
@@ -292,6 +302,26 @@ function logout(msg) {
   $('#err').textContent = msg || '';
 }
 
+/* ========== SKELETON (placeholder while loading) ========== */
+let skeletoned = false;
+const skBars = n => Array.from({length: n}, (_, i) => `<div class="sk sk-row" style="width:${92 - i * 11}%"></div>`).join('');
+const skDonut = `<div class="sk-don"><div class="sk sk-ring"></div><div class="lg" style="flex:1">${skBars(4)}</div></div>`;
+const skCols = `<div class="vb">${[40,70,55,90,60,30].map(h => `<div><u class="sk" style="height:${h}%"></u></div>`).join('')}</div>`;
+
+function skeleton() {
+  skeletoned = true;
+  ['#a-ag', '#f-ag', '#f-sc'].forEach(id => $(id).innerHTML = skBars(5));
+  ['#a-st', '#a-pr', '#f-ar', '#f-gr'].forEach(id => $(id).innerHTML = skDonut);
+  ['#f-hr', '#f-dy'].forEach(id => $(id).innerHTML = skCols);
+  $('#tiles').innerHTML = [1, 2, 3, 4].map(() =>
+    `<div class="card tile"><div class="sk sk-row" style="height:30px;width:50%"></div><div class="sk sk-row" style="width:70%"></div></div>`).join('');
+  $('#ta').textContent = $('#tf').textContent = '';
+  $('#cs').innerHTML = skBars(8);
+  $('#cr').innerHTML = skBars(5);
+  $('#cgrid').innerHTML = Array.from({length: 35}, () =>
+    '<div class="day e"><div class="sk sk-row" style="height:90px"></div></div>').join('');
+}
+
 /* ========== 6. LOADING DATA ========== */
 function setRange(daysBack) {
   const end = businessToday(), start = new Date(end);
@@ -309,6 +339,10 @@ function paint(r, stale) {   // draw a response; stale = saved copy while fresh 
   const cur = $('#ag').value || me;
   $('#ag').innerHTML = agents.map(a => `<option${a === cur ? ' selected' : ''}>${esc(a)}</option>`).join('');
   render();
+  if (skeletoned) {   // pop the real content in after a skeleton
+    skeletoned = false;
+    document.querySelectorAll('.card,.day').forEach(c => { c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop') });
+  }
 }
 
 async function load() {
@@ -317,7 +351,7 @@ async function load() {
   if (!saved) {
     try { const x = JSON.parse(store.get('al_last') || 'null'); if (x && x.k === key) saved = x.r } catch (e) {}
   }
-  if (saved) paint(saved, true); else $('#st').textContent = 'Loading...';
+   if (saved) paint(saved, true); else { $('#st').textContent = 'Loading...'; skeleton(); }
   try {
     const r = await call({ action: 'dashboard_data', token: session.token, from, to });
     if (mine !== reqId) return;   // a newer request replaced this one
