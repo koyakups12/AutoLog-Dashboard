@@ -320,7 +320,7 @@ const skCols = `<div class="vb">${[40,70,55,90,60,30].map(h => `<div><u class="s
 
 function skeleton() {
   skeletoned = true;
-  ['#a-ag', '#f-ag', '#f-sc'].forEach(id => $(id).innerHTML = skBars(5));
+  ['#a-ag', '#a-sc', '#f-ag', '#f-sc'].forEach(id => $(id).innerHTML = skBars(5));
   ['#a-st', '#a-pr', '#f-ar', '#f-gr'].forEach(id => $(id).innerHTML = skDonut);
   ['#f-hr', '#f-dy'].forEach(id => $(id).innerHTML = skCols);
   $('#tiles').innerHTML = [1, 2, 3, 4].map(() =>
